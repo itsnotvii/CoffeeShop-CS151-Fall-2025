@@ -1,4 +1,4 @@
-package coffeeshop;
+package menu;
 
 public interface Billable {
 

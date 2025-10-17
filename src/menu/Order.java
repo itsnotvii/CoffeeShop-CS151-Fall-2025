@@ -1,4 +1,6 @@
-package coffeeshop;
+package menu;
+
+import people.Customer;
 
 import java.util.ArrayList;
 import java.util.List;

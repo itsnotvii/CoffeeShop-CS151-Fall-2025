@@ -1,4 +1,4 @@
-package coffeeshop;
+package exceptions;
 
 public class MenuItemNotFoundException extends RuntimeException {
     public MenuItemNotFoundException(String key) {

@@ -1,4 +1,4 @@
-package coffeeshop;
+package exceptions;
 
 public class OrderLimitExceededException extends RuntimeException {
     public OrderLimitExceededException(int maxItems) {

@@ -1,4 +1,4 @@
-package coffeeshop;
+package people;
 
 public class Customer extends Person {
     private static int instanceCount = 0;
