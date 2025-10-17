@@ -10,7 +10,9 @@ public class Order {
     private List<Billable> items;
     private List<Integer> quantities;
     private String status;
+
     public static final int MAX_ITEMS_PER_ORDER = 10;
+
     public Order(Customer customer) {
         this.customer = customer;
         this.items = new ArrayList<>();
@@ -18,34 +20,64 @@ public class Order {
         this.status = "Pending";
         this.orderId = nextId();
     }
+
     private static synchronized int nextId() {
         int c = counter;
         counter = c + 1;
         return c;
     }
+
     public int getOrderId() {
         return orderId;
     }
+
     public String getStatus() {
         if (status == null) return "";
         return status;
     }
+
     public void setStatus(String s) {
         String v = s == null ? "" : s.trim();
         if (v.isEmpty()) v = "Pending";
         this.status = v;
     }
+
     public Customer getCustomer() {
         return customer;
     }
+
     public boolean addItem(Billable menuItem, int qty) {
-        if (menuItem == null) return false;
-        if (qty <= 0) return false;
-        if (this.items.size() >= MAX_ITEMS_PER_ORDER) return false;
+        if (menuItem == null) {
+            System.err.println("Attempted to add null menu item.");
+            return false;
+        }
+        if (qty <= 0) {
+            System.err.println("Quantity must be greater than zero. Got: " + qty);
+            return false;
+        }
+        if (this.items.size() >= MAX_ITEMS_PER_ORDER) {
+            System.err.println("Cannot add more than " + MAX_ITEMS_PER_ORDER + " items to an order.");
+            return false;
+        }
+
         this.items.add(menuItem);
         this.quantities.add(qty);
+        System.out.println("Added item: " + menuItem + ", Qty: " + qty);
         return true;
     }
+
+    public boolean removeItem(Billable menuItem) {
+        int index = items.indexOf(menuItem);
+        if (index != -1) {
+            items.remove(index);
+            quantities.remove(index);
+            System.out.println("Removed item: " + menuItem);
+            return true;
+        }
+        System.err.println("Item not found in order: " + menuItem);
+        return false;
+    }
+
     public double getTotal() {
         double sum = 0.0;
         for (int i = 0; i < items.size(); i++) {
@@ -55,9 +87,27 @@ public class Order {
         }
         return Math.round(sum * 100.0) / 100.0;
     }
+
     public int getItemCount() {
         return items.size();
     }
+
+    public void printOrderDetails() {
+        System.out.println("------ Order #" + getOrderId() + " ------");
+        System.out.println("Status: " + getStatus());
+        System.out.println("Customer: " + (customer != null ? customer.toString() : "Guest"));
+
+        for (int i = 0; i < items.size(); i++) {
+            Billable item = items.get(i);
+            int q = quantities.get(i);
+            double price = item.calculateTotal(q);
+            System.out.println("- " + item + " x" + q + " = $" + String.format("%.2f", price));
+        }
+
+        System.out.println("Total: $" + String.format("%.2f", getTotal()));
+        System.out.println("------------------------------");
+    }
+
     @Override
     public String toString() {
         String cid = String.valueOf(getOrderId());
@@ -72,4 +122,3 @@ public class Order {
         return sb.toString();
     }
 }
-
