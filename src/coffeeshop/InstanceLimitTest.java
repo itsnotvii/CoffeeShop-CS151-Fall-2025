@@ -1,5 +1,10 @@
 package coffeeshop;
 
+import exceptions.InvalidOrderException;
+import menu.MenuItem;
+import people.Barista;
+import people.Customer;
+
 public class InstanceLimitTest {
 
     public static void main(String[] args) {

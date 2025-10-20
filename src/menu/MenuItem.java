@@ -1,4 +1,8 @@
-package coffeeshop;
+package menu;
+
+import exceptions.InvalidOrderException;
+import exceptions.MenuItemNotFoundException;
+import exceptions.OrderLimitExceededException;
 
 // menu item for the coffee shop to hold info, prices, etc
 public class MenuItem implements Billable {

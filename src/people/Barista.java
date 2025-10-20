@@ -1,4 +1,6 @@
-package coffeeshop;
+package people;
+
+import menu.Order;
 
 public class Barista {
     private String name;

@@ -1,4 +1,4 @@
-package coffeeshop;
+package people;
 
 public abstract class Person {
     private static int instanceCount = 0;
