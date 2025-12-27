@@ -7,6 +7,7 @@ public class CoffeeShop {
     private static final List<Billable> menu = new ArrayList<>();
     private static final List<Order> orders = new ArrayList<>();
     private static final List<Barista> baristas = new ArrayList<>();
+    private static final List<String> orderedItems = new ArrayList<>();
     private static final Scanner sc = new Scanner(System.in);
     public static final int MAX_ORDERS = 100;
 
@@ -33,15 +34,17 @@ public class CoffeeShop {
         while (true) {
             System.out.println("\n=== CUSTOMER MODE ===");
             System.out.println("1. View Menu");
-            System.out.println("2. Place Order");
-            System.out.println("3. View Orders");
-            System.out.println("4. Return to Main Menu");
+            System.out.println("2. View Most Popular Item of The Day");
+            System.out.println("3. Place Order");
+            System.out.println("4. View Orders");
+            System.out.println("5. Return to Main Menu");
             System.out.print("Choice: ");
             String input = sc.nextLine();
             if (input.equals("1")) viewMenu();
-            else if (input.equals("2")) placeOrder();
-            else if (input.equals("3")) viewOrders();
-            else if (input.equals("4")) break;
+            else if (input.equals("2")) displayPopularItems();
+            else if (input.equals("3")) placeOrder();
+            else if (input.equals("4")) viewOrders();
+            else if (input.equals("5")) break;
             else System.out.println("Invalid choice.");
         }
     }
@@ -67,6 +70,38 @@ public class CoffeeShop {
             else if (input.equals("6")) break;
             else System.out.println("Invalid choice.");
         }
+    }
+    //new - shu
+    //tracking items so we can view all most popular ordered items later
+    private static void trackItem(Billable item) {
+        orderedItems.add(item.getItemName());
+    }
+    private static void displayPopularItems(){
+        System.out.println("===TODAY'S MOST POPULAR ITEM(S)===\n");
+        if(orderedItems.isEmpty()){
+            System.out.println("No items have been ordered today yet");
+            System.out.println("So there's no popular item(s) to show yet");
+            return;
+        }
+        List<String> countedItems = new ArrayList<>();
+        System.out.println("Item | Times Ordered\n");
+        for(String currentItem : orderedItems){
+            //skip counting if item's name already added
+            if(countedItems.contains(currentItem)){
+                continue; //skips and continues to next currentItem
+            }
+            int count = 0;
+            //counting the occurences
+            for(String item : orderedItems){
+                if(currentItem.equals(item))
+                    count++;
+            }
+            System.out.printf("%s | %d%n", currentItem, count -1);
+            countedItems.add(currentItem);
+            
+            
+        }
+
     }
     private static Barista selectBarista() {
         System.out.println("\nAvailable Baristas:");
@@ -122,7 +157,16 @@ public class CoffeeShop {
                     break;
                 }
             }
+            //check if input is valid
             if (targetOrder != null) {
+                //new - shu saw
+                //gets status of the order and if its complete then the barista can't make the order 
+                //this fixes the problem of the barista and other barista being able to spam completing order of an already completed order
+                if ("Complete".equalsIgnoreCase(targetOrder.getStatus())) {
+                System.out.println("Order ID " + orderId + " is already marked as completed.");
+                System.out.println("Barista " + barista.getName() + " cannot complete this order.");
+                return;
+                }
                 barista.makeOrder(targetOrder);
             } else {
                 System.out.println("Order ID " + orderId + " not found.");
@@ -188,6 +232,8 @@ public class CoffeeShop {
             }
 
             int qty = getValidatedQuantity();
+            //new
+            Billable chosenItem = menu.get(num - 1);
             if (qty == -1) {
                 System.out.println("Invalid quantity.");
                 continue;
@@ -196,7 +242,13 @@ public class CoffeeShop {
             if (!order.addItem(menu.get(num - 1), qty)) {
                 System.out.println("Failed to add item.");
             } else {
+                //new - shu saw
+                //tracking increments of how many times user ordered a certain item
+                for (int i = 0; i < qty; i++) {
+                    trackItem(chosenItem); 
+                }
                 System.out.println("Added item!");
+                trackItem(menu.get(num - 1)); 
             }
 
             if (order.getItemCount() >= Order.MAX_ITEMS_PER_ORDER) {
