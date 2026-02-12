@@ -7,6 +7,10 @@ public class Barista {
     private String shift;
     private boolean isClockedIn;
     private int ordersCompleted;
+    private String dateHired;
+    private String dateTerminated;
+    private double hourlyWage;
+    private boolean employeeOfTheMonth;
 
     private static int instanceCount = 0;
     public static final int MAX_BARISTAS = 100;
@@ -18,11 +22,68 @@ public class Barista {
         this.shift = shift.toUpperCase();
         this.isClockedIn = false;
         ordersCompleted = 0;
+        this.dateHired = java.time.LocalDate.now().toString();
+        this.dateTerminated = null;
 
         if (instanceCount >= MAX_BARISTAS) {
             throw new IllegalStateException("Cannot create more than " + MAX_BARISTAS + " baristas");
         }
         instanceCount++;
+    }
+
+    private void makeEmployeeofMonth(){
+        employeeOfTheMonth = true;
+
+    }
+
+    private void revokeEmployeeofMonth(){
+        employeeOfTheMonth = false;
+
+    }
+
+    private void demoteBarista(double newWage) {
+        if (newWage <= 0) {
+            throw new IllegalArgumentException("Wage must be positive");
+        }
+        if (newWage >= this.hourlyWage) {
+            throw new IllegalArgumentException("New wage must be less than current wage");
+        }
+        this.hourlyWage = newWage;
+        System.out.println(name + " has been demoted. New hourly wage: $" + hourlyWage);
+    }
+
+    private void promoteBarista(double newWage) {
+        if (newWage <= 0) {
+            throw new IllegalArgumentException("Wage must be positive");
+        }
+        if (newWage <= this.hourlyWage) {
+            throw new IllegalArgumentException("New wage must be greater than current wage");
+        }
+        this.hourlyWage = newWage;
+        System.out.println(name + " has been promoted! New hourly wage: $" + hourlyWage);
+    }
+
+    private void terminateBarista() {
+        if (this.dateTerminated != null) {
+            System.out.println(name + " has already been terminated on " + dateTerminated);
+            return;
+        }
+        this.dateTerminated = java.time.LocalDate.now().toString();
+        this.isClockedIn = false;
+        System.out.println(name + " has been terminated as of " + dateTerminated);
+    }
+
+    private void hireBarista() {
+        if (this.dateHired != null) {
+            System.out.println(name + " was already hired on " + dateHired);
+            return;
+        }
+        this.dateHired = java.time.LocalDate.now().toString();
+        System.out.println(name + " has been hired as of " + dateHired);
+    }
+
+    public boolean isEmployeeOfTheMonth() {
+        return employeeOfTheMonth;
     }
 
     // PLEASE RESOLVE ORDER.JAVA
@@ -134,3 +195,5 @@ public class Barista {
     }
 
 }
+
+
